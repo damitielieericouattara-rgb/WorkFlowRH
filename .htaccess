@@ -1,0 +1,28 @@
+RewriteEngine On
+RewriteBase /WorkFlowRH/
+
+# Bloquer accès aux dossiers sensibles
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^database/ - [F,L]
+RewriteRule ^models/ - [F,L]
+RewriteRule ^controllers/ - [F,L]
+
+# Mini API REST sans framework
+RewriteRule ^api/v1/([a-zA-Z0-9_-]+)/?$ api/router.php?resource=$1 [QSA,L]
+
+# HTTPS redirect (décommenter en production)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Protection fichiers
+<FilesMatch "\.(sql|env|log|ini)$">
+    Require all denied
+</FilesMatch>
+
+# Headers sécurité
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
